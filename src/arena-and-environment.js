@@ -474,7 +474,7 @@ function evalArenaSDFBase(x, y, z, ignoreGoalCrossbar = false) {
 }
 
 export function evalArenaSDF(x, y, z) {
-  const scale = 2;
+  const scale = 1.6
   const base = evalArenaSDFBase(x / scale, y / scale, z / scale);
   return { ...base, dist: base.dist * scale };
 }
@@ -1655,7 +1655,7 @@ function buildBoostPadsNetwork(THREE, rootGroup) {
     const isFull = padDef.type === 'full';
     const holder = new THREE.Group();
     holder.position.set(padDef.x, 0.02, padDef.z);
-    holder.scale.setScalar(0.5);
+    holder.scale.setScalar(0.75);
 
     // 1. Metallic Base Pedestal (renderOrder = 1)
     const baseMesh = new THREE.Mesh(isFull ? fullBaseGeo : smallBaseGeo, baseMetalMat);
@@ -2110,7 +2110,7 @@ function buildStadiumLightingRig(THREE, rootGroup) {
 export function createArenaEnvironment(THREE, scene) {
   const group = new THREE.Group();
   group.name = 'DFH_NeoDome_Arena';
-  group.scale.setScalar(2);
+  group.scale.setScalar(1.6);
 
   // -------------------------------------------------------------------------
   // Zone 3a — Mowed Turf Pitch (renderOrder = 0)
