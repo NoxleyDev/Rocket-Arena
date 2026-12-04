@@ -27,15 +27,15 @@ export const MATCH_STATES = Object.freeze({
 });
 
 export const ARENA_CONSTANTS = Object.freeze({
-  HALF_WIDTH: 120.0,
-  HEIGHT: 80.0,
-  HALF_LENGTH: 200.0,
-  R_FILLET: 16.0,
-  R_CORNER: 32.0,
-  GOAL_HALF_WIDTH: 28.0,
-  GOAL_HEIGHT: 22.0,
-  GOAL_DEPTH: 24.0,
-  R_POST: 0.90,
+  HALF_WIDTH: 40.96,
+  HEIGHT: 20.48,
+  HALF_LENGTH: 51.4,
+  R_FILLET: 2.6,
+  R_CORNER: 11.5,
+  GOAL_HALF_WIDTH: 8.935,
+  GOAL_HEIGHT: 6.428,
+  GOAL_DEPTH: 8.8,
+  R_POST: 1.6,
   BALL_RADIUS: 3.20
 });
 
@@ -628,14 +628,14 @@ const CHASSIS_COLLISION_SAMPLES_LOCAL = Object.freeze([
 
 const KICKOFF_SLOTS = Object.freeze({
   blue: [
-    { x: 0.0, y: 0.42, z: -92.0, yaw: 0.0 },
-    { x: -44.0, y: 0.42, z: -76.0, yaw: 0.42 },
-    { x: 44.0, y: 0.42, z: -76.0, yaw: -0.42 }
+    { x: 0, y: 0.42, z: -23, yaw: 0 },
+    { x: -12, y: 0.42, z: -18, yaw: 0.42 },
+    { x: 12, y: 0.42, z: -18, yaw: -0.42 }
   ],
   orange: [
-    { x: 0.0, y: 0.42, z: 92.0, yaw: Math.PI },
-    { x: 44.0, y: 0.42, z: 76.0, yaw: Math.PI + 0.42 },
-    { x: -44.0, y: 0.42, z: 76.0, yaw: Math.PI - 0.42 }
+    { x: 0, y: 0.42, z: 23, yaw: Math.PI },
+    { x: 12, y: 0.42, z: 18, yaw: Math.PI + 0.42 },
+    { x: -12, y: 0.42, z: 18, yaw: Math.PI - 0.42 }
   ]
 });
 
@@ -703,9 +703,9 @@ export class PhysicsWorld {
 
     // Initialize 28 Boost Pads
     this.boostPads = padLayout.map((p, idx) => {
-      const px = (p.x !== undefined ? p.x : (Array.isArray(p.position) ? p.position[0] : p.position?.x || 0)) * 2;
+      const px = (p.x !== undefined ? p.x : (Array.isArray(p.position) ? p.position[0] : p.position?.x || 0));
       const py = p.y !== undefined ? p.y : (Array.isArray(p.position) ? p.position[1] : p.position?.y || 0);
-      const pz = (p.z !== undefined ? p.z : (Array.isArray(p.position) ? p.position[2] : p.position?.z || 0)) * 2;
+      const pz = (p.z !== undefined ? p.z : (Array.isArray(p.position) ? p.position[2] : p.position?.z || 0));
       const isFull = p.type === 'full' || p.boost === 100;
       const boostAmt = p.boost || (isFull ? 100 : 12);
       const respawnSec = p.respawn || (isFull ? 10.0 : 4.0);
