@@ -15,52 +15,27 @@
  */
 
 export const ARENA_CONSTANTS = {
-  halfWidth: 60.0,      // X in [-60, +60] (120m width)
-  halfLength: 100.0,    // Z in [-100, +100] (200m length)
-  height: 40.0,         // Y in [0, 40] (40m ceiling)
-  filletRadius: 8.0,    // R_fillet = 8.0m floor-to-wall & wall-to-ceiling
-  cornerRadius: 16.0,   // R_corner = 16.0m vertical X-Z corners
-  goalHalfWidth: 14.0,  // X in [-14, +14] (28m goal width)
-  goalHeight: 11.0,     // Y in [0, 11] (11m goal height)
-  goalDepth: 12.0,      // |Z| in [100, 112] (12m recessed goal box)
-  goalCornerRadius: 4.0, // Rounded driving transitions inside goal chambers
-  goalApertureClearance: 3.5, // Open space above the crossbar for car jumps
-  goalPostRadius: 0.45, // R_post = 0.45m capsule posts & crossbar
+  halfWidth: 40.96, halfLength: 51.4, height: 20.48,
+  filletRadius: 2.6, cornerRadius: 11.5,
+  goalHalfWidth: 8.935, goalHeight: 6.428, goalDepth: 8.8,
+  goalCornerRadius: 3.2, goalApertureClearance: 1.5,
+  goalPostRadius: 1.6,
   ballRadius: 3.20
 };
 
-const RAW_FULL_PADS = [
-  [-48, 0, -80],
-  [+48, 0, -80],
-  [-50, 0, 0],
-  [+50, 0, 0],
-  [-48, 0, +80],
-  [+48, 0, +80]
-];
 
+const RAW_FULL_PADS = [
+  [-30.72, 0, -40.96], [30.72, 0, -40.96],
+  [-30.72, 0, 40.96], [30.72, 0, 40.96],
+  [0, 0, -35.84], [0, 0, 35.84]
+];
 const RAW_SMALL_PADS = [
-  [0, 0, -84],
-  [-18, 0, -76],
-  [+18, 0, -76],
-  [-30, 0, -60],
-  [0, 0, -60],
-  [+30, 0, -60],
-  [-16, 0, -40],
-  [+16, 0, -40],
-  [-36, 0, -24],
-  [0, 0, -24],
-  [+36, 0, -24],
-  [-36, 0, +24],
-  [0, 0, +24],
-  [+36, 0, +24],
-  [-16, 0, +40],
-  [+16, 0, +40],
-  [-30, 0, +60],
-  [0, 0, +60],
-  [+30, 0, +60],
-  [-18, 0, +76],
-  [+18, 0, +76],
-  [0, 0, +84]
+ [-24,0,-41],[-12,0,-41],[0,0,-41],[12,0,-41],[24,0,-41],
+ [-32,0,-30],[-20,0,-28],[-10,0,-28],[0,0,-28],[10,0,-28],[20,0,-28],[32,0,-30],
+ [-32,0,-14],[-20,0,-14],[-10,0,-14],[10,0,-14],[20,0,-14],[32,0,-14],
+ [-32,0,14],[-20,0,14],[-10,0,14],[10,0,14],[20,0,14],[32,0,14],
+ [-32,0,30],[-20,0,28],[-10,0,28],[0,0,28],[10,0,28],[20,0,28],[32,0,30],
+ [-24,0,41],[-12,0,41],[12,0,41],[24,0,41]
 ];
 
 export const BOOST_PAD_LAYOUT = [
@@ -474,15 +449,11 @@ function evalArenaSDFBase(x, y, z, ignoreGoalCrossbar = false) {
 }
 
 export function evalArenaSDF(x, y, z) {
-  const scale = 2;
-  const base = evalArenaSDFBase(x / scale, y / scale, z / scale);
-  return { ...base, dist: base.dist * scale };
+  return evalArenaSDFBase(x, y, z);
 }
 
 export function evalArenaSDFForCars(x, y, z) {
-  const scale = 2;
-  const base = evalArenaSDFBase(x / scale, y / scale, z / scale, true);
-  return { ...base, dist: base.dist * scale };
+  return evalArenaSDFBase(x, y, z, true);
 }
 
 // ============================================================================
@@ -1655,7 +1626,6 @@ function buildBoostPadsNetwork(THREE, rootGroup) {
     const isFull = padDef.type === 'full';
     const holder = new THREE.Group();
     holder.position.set(padDef.x, 0.02, padDef.z);
-    holder.scale.setScalar(0.5);
 
     // 1. Metallic Base Pedestal (renderOrder = 1)
     const baseMesh = new THREE.Mesh(isFull ? fullBaseGeo : smallBaseGeo, baseMetalMat);
@@ -2110,7 +2080,7 @@ function buildStadiumLightingRig(THREE, rootGroup) {
 export function createArenaEnvironment(THREE, scene) {
   const group = new THREE.Group();
   group.name = 'DFH_NeoDome_Arena';
-  group.scale.setScalar(2);
+
 
   // -------------------------------------------------------------------------
   // Zone 3a — Mowed Turf Pitch (renderOrder = 0)
