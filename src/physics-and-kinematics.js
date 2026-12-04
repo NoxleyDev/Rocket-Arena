@@ -705,7 +705,7 @@ export class PhysicsWorld {
     this.boostPads = padLayout.map((p, idx) => {
       const px = (p.x !== undefined ? p.x : (Array.isArray(p.position) ? p.position[0] : p.position?.x || 0)) * 1.6;
       const py = p.y !== undefined ? p.y : (Array.isArray(p.position) ? p.position[1] : p.position?.y || 0);
-      const pz = (p.z !== undefined ? p.z : (Array.isArray(p.position) ? p.position[2] : p.position?.z || 0)) * 2;
+      const pz = (p.z !== undefined ? p.z : (Array.isArray(p.position) ? p.position[2] : p.position?.z || 0)) * 1.6;
       const isFull = p.type === 'full' || p.boost === 100;
       const boostAmt = p.boost || (isFull ? 100 : 12);
       const respawnSec = p.respawn || (isFull ? 10.0 : 4.0);
@@ -2038,7 +2038,7 @@ if (
       car.velocity.z -= snz * downforce * dt;
 
       // Project gravity onto tangent plane (when speed >= 16 m/s on walls/ceiling, surface adhesion counters gravity slip)
-      const wallAdhesionFactor = currentSpeed >= 16.0 ? 0.12 : 1.0;
+      const wallAdhesionFactor = 1.0;
       const gDotN = grav * sny;
       car.velocity.x += (0 - snx * gDotN) * wallAdhesionFactor * dt;
       car.velocity.y += (grav - sny * gDotN) * wallAdhesionFactor * dt;
@@ -3019,7 +3019,7 @@ if (
 
     const b = this.ball;
     // [SPEC PATCH #10] When Math.abs(ball.z) >= 201.6 && Math.abs(ball.x) < 13.5 && ball.y < 10.6
-    if (Math.abs(b.position.z) >= 201.6 && Math.abs(b.position.x) < 27.0 && b.position.y < 21.2) {
+    if (Math.abs(b.position.z) >= 161.28 && Math.abs(b.position.x) < 21.6 && b.position.y < 16.96) {
       const scoringTeam = b.position.z > 0 ? 'blue' : 'orange';
       this._triggerGoalExplosion(scoringTeam);
     }
