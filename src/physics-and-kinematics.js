@@ -27,15 +27,15 @@ export const MATCH_STATES = Object.freeze({
 });
 
 export const ARENA_CONSTANTS = Object.freeze({
-  HALF_WIDTH: 96.0,
-  HEIGHT: 64.0,
-  HALF_LENGTH: 160.0,
-  R_FILLET: 12.8,
-  R_CORNER: 25.6,
-  GOAL_HALF_WIDTH: 22.4,
-  GOAL_HEIGHT: 17.6,
-  GOAL_DEPTH: 19.2,
-  R_POST: 0.72,
+  HALF_WIDTH: 120.0,
+  HEIGHT: 80.0,
+  HALF_LENGTH: 200.0,
+  R_FILLET: 16.0,
+  R_CORNER: 32.0,
+  GOAL_HALF_WIDTH: 28.0,
+  GOAL_HEIGHT: 22.0,
+  GOAL_DEPTH: 24.0,
+  R_POST: 0.90,
   BALL_RADIUS: 3.20
 });
 
@@ -703,13 +703,13 @@ export class PhysicsWorld {
 
     // Initialize 28 Boost Pads
     this.boostPads = padLayout.map((p, idx) => {
-      const px = (p.x !== undefined ? p.x : (Array.isArray(p.position) ? p.position[0] : p.position?.x || 0)) * 1.6;
+      const px = (p.x !== undefined ? p.x : (Array.isArray(p.position) ? p.position[0] : p.position?.x || 0)) * 2;
       const py = p.y !== undefined ? p.y : (Array.isArray(p.position) ? p.position[1] : p.position?.y || 0);
-      const pz = (p.z !== undefined ? p.z : (Array.isArray(p.position) ? p.position[2] : p.position?.z || 0)) * 1.6;
+      const pz = (p.z !== undefined ? p.z : (Array.isArray(p.position) ? p.position[2] : p.position?.z || 0)) * 2;
       const isFull = p.type === 'full' || p.boost === 100;
       const boostAmt = p.boost || (isFull ? 100 : 12);
       const respawnSec = p.respawn || (isFull ? 10.0 : 4.0);
-      const rad = (p.radius || (isFull ? 2.8 : 1.8)) * 1.2;
+      const rad = p.radius || (isFull ? 2.8 : 1.8);
       return {
         id: p.id !== undefined ? p.id : idx,
         index: idx,
@@ -1209,7 +1209,7 @@ export class PhysicsWorld {
   }
 
   _respawnDemolishedCar(car) {
-    const teamZ = car.team === 'blue' ? -57.6 : 57.6;
+    const teamZ = car.team === 'blue' ? -72.0 : 72.0;
     const candidates = [
       { x: -24.0, z: teamZ },
       { x: 24.0, z: teamZ },
@@ -2038,7 +2038,7 @@ if (
       car.velocity.z -= snz * downforce * dt;
 
       // Project gravity onto tangent plane (when speed >= 16 m/s on walls/ceiling, surface adhesion counters gravity slip)
-      const wallAdhesionFactor = 1.0;
+      const wallAdhesionFactor = currentSpeed >= 16.0 ? 0.12 : 1.0;
       const gDotN = grav * sny;
       car.velocity.x += (0 - snx * gDotN) * wallAdhesionFactor * dt;
       car.velocity.y += (grav - sny * gDotN) * wallAdhesionFactor * dt;
@@ -3019,7 +3019,7 @@ if (
 
     const b = this.ball;
     // [SPEC PATCH #10] When Math.abs(ball.z) >= 201.6 && Math.abs(ball.x) < 13.5 && ball.y < 10.6
-    if (Math.abs(b.position.z) >= 161.28 && Math.abs(b.position.x) < 21.6 && b.position.y < 16.96) {
+    if (Math.abs(b.position.z) >= 201.6 && Math.abs(b.position.x) < 27.0 && b.position.y < 21.2) {
       const scoringTeam = b.position.z > 0 ? 'blue' : 'orange';
       this._triggerGoalExplosion(scoringTeam);
     }
@@ -3338,14 +3338,14 @@ if (
     }
 
     // Clamp target within playable interior
-    targetX = clamp(targetX, -83.2, 83.2);
-    targetZ = clamp(targetZ, -152.0, 152.0);
+    targetX = clamp(targetX, -104.0, 104.0);
+    targetZ = clamp(targetZ, -190.0, 190.0);
 
     // [SPEC PATCH #14] Goal-chamber escape navigation: if inside either goal recess (|z| > 95m),
     // steer directly toward the center of the goal aperture (x = 0) first.
-    if (Math.abs(car.position.z) > 152.0) {
+    if (Math.abs(car.position.z) > 190.0) {
       targetX = 0.0;
-      targetZ = Math.sign(car.position.z) * 134.4;
+      targetZ = Math.sign(car.position.z) * 168.0;
       shouldDodgeStrike = false;
       car._reversingJTurn = false;
     }
@@ -3371,7 +3371,7 @@ if (
       D < 11.0 &&
       vLong < 7.0 &&
       tacticalState !== 'KICKOFF_BLITZ' &&
-      Math.abs(car.position.z) <= 152.0
+      Math.abs(car.position.z) <= 190.0
     ) {
       car._reversingJTurn = true;
     } else if (car._reversingJTurn && (absTheta < 1.05 || D > 13.5)) {
@@ -3901,14 +3901,14 @@ if (
       !Number.isFinite(b.velocity.x) ||
       !Number.isFinite(b.velocity.y) ||
       !Number.isFinite(b.velocity.z) ||
-      Math.abs(b.position.x) > 104.0 ||
+      Math.abs(b.position.x) > 130.0 ||
       b.position.y < -4.0 ||
       b.position.y > 90.0 ||
-      Math.abs(b.position.z) > 185.6
+      Math.abs(b.position.z) > 232.0
     ) {
-      b.position.x = clamp(safeFinite(b.position.x, 0), -89.6, 89.6);
-      b.position.y = clamp(safeFinite(b.position.y, 3.2), 3.2, 57.6);
-      b.position.z = clamp(safeFinite(b.position.z, 0), -172.8, 172.8);
+      b.position.x = clamp(safeFinite(b.position.x, 0), -112.0, 112.0);
+      b.position.y = clamp(safeFinite(b.position.y, 3.2), 3.2, 72.0);
+      b.position.z = clamp(safeFinite(b.position.z, 0), -216.0, 216.0);
       b.velocity.x = clamp(safeFinite(b.velocity.x, 0), -50.0, 50.0);
       b.velocity.y = clamp(safeFinite(b.velocity.y, 0), -50.0, 50.0);
       b.velocity.z = clamp(safeFinite(b.velocity.z, 0), -50.0, 50.0);
@@ -3936,14 +3936,14 @@ if (
         !Number.isFinite(c.velocity.x) ||
         !Number.isFinite(c.velocity.y) ||
         !Number.isFinite(c.velocity.z) ||
-        Math.abs(c.position.x) > 104.0 ||
+        Math.abs(c.position.x) > 130.0 ||
         c.position.y < -4.0 ||
         c.position.y > 90.0 ||
-        Math.abs(c.position.z) > 185.6
+        Math.abs(c.position.z) > 232.0
       ) {
-        c.position.x = clamp(safeFinite(c.position.x, 0), -94.4, 94.4);
-        c.position.y = clamp(safeFinite(c.position.y, 0.42), 0.42, 63.2);
-        c.position.z = clamp(safeFinite(c.position.z, 0), -176.0, 176.0);
+        c.position.x = clamp(safeFinite(c.position.x, 0), -118.0, 118.0);
+        c.position.y = clamp(safeFinite(c.position.y, 0.42), 0.42, 79.0);
+        c.position.z = clamp(safeFinite(c.position.z, 0), -220.0, 220.0);
         c.velocity.x = clamp(safeFinite(c.velocity.x, 0), -46.0, 46.0);
         c.velocity.y = clamp(safeFinite(c.velocity.y, 0), -46.0, 46.0);
         c.velocity.z = clamp(safeFinite(c.velocity.z, 0), -46.0, 46.0);
